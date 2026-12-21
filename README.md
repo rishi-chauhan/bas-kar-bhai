@@ -1,10 +1,10 @@
-# Bas Kar Bhai 🚨
+# Bas Kar Bhai (bas-kar-bhai) 🚨
 
 [![Tests](https://github.com/rishi-chauhan/bas-kar-bhai/actions/workflows/test.yml/badge.svg)](https://github.com/rishi-chauhan/bas-kar-bhai/actions/workflows/test.yml)
 
 *बस कर भाई — "enough, bro."*
 
-A screen-time tracker with consequences. Set a daily limit for YouTube, Instagram, X, whatever eats your day. When you blow past it, **a video slams onto your screen and blasts at full volume**. Everyone around you hears it, you get embarrassed, and you close the tab. That's the whole idea.
+**bas-kar-bhai** is a free, open-source screen time limit and website blocker-style extension for Chrome, Brave, Edge and Firefox: a screen-time tracker with consequences. Set a daily limit for YouTube, Instagram, X, whatever eats your day. When you blow past it, **a video slams onto your screen and blasts at full volume**. Everyone around you hears it, you get embarrassed, and you close the tab. That's the whole idea.
 
 It works in Chrome, Brave, Edge and other Chromium browsers, and in Firefox (140+) and Firefox-based browsers like Zen.
 
