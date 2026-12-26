@@ -81,7 +81,7 @@ function unlockSnooze() {
 // The extension plays the sound in the background instead of this frame: to
 // reach the built-in speakers, or because the site blocked sound.
 // Resolves to the background's answer ({ ok, device }).
-async function soundFromBackground(choice) {
+async function soundFromBackground(choice, outputMode = settings.outputMode) {
   if (audioInBackground) return { ok: true };
   audioInBackground = true;
   const res = await chrome.runtime
@@ -91,7 +91,7 @@ async function soundFromBackground(choice) {
       youtube: settings.youtube,
       clip: clipFor(choice),
       boostDb: settings.boostDb,
-      outputMode: choice === 'youtube' ? 'default' : settings.outputMode,
+      outputMode,
       outputDevice: settings.outputDevice,
     })
     .catch((err) => ({ ok: false, error: String(err) }));
@@ -104,6 +104,15 @@ async function soundFromBackground(choice) {
     audioInBackground = false;
   }
   return res || { ok: false };
+}
+
+async function stopBackgroundSound() {
+  if (!audioInBackground) return;
+  audioInBackground = false;
+  clearInterval(keepAlive);
+  keepAlive = null;
+  $('soundHint').hidden = true;
+  await chrome.runtime.sendMessage({ type: 'BKB_STOP_AUDIO' }).catch(() => {});
 }
 
 // Start/stop times for a file: only the uploaded one has them.
@@ -147,16 +156,33 @@ async function playFile(choice) {
 }
 
 // --- A YouTube video -------------------------------------------------------
-function playYouTube(yt) {
+let dismissed = false;
+
+async function playYouTube(yt) {
   video.hidden = true;
   let gaveUp = false;
 
-  const giveUp = () => {
+  // Speakers wanted: same as for files, the sound goes to the extension's own
+  // page and the picture stays silent. Without speakers this says no at once.
+  const onSpeakers = settings.outputMode !== 'default' && (await soundFromBackground('youtube')).ok;
+  if (dismissed) return;
+  if (onSpeakers) {
+    setTimeout(async () => {
+      const res = await chrome.runtime.sendMessage({ type: 'BKB_AUDIO_STATUS' }).catch(() => null);
+      if (res?.playing || gaveUp || !ytPlayer) return;
+      // It never got going over there, so make the noise here after all.
+      await stopBackgroundSound();
+      ytPlayer?.loud();
+    }, 10000);
+  }
+
+  const giveUp = async () => {
     // Offline, deleted video, embedding turned off... the siren never fails.
-    if (gaveUp) return;
+    if (gaveUp || dismissed) return;
     gaveUp = true;
     ytPlayer?.destroy();
     ytPlayer = null;
+    await stopBackgroundSound();
     playFile('default');
   };
 
@@ -167,14 +193,16 @@ function playYouTube(yt) {
     if (verdict || gaveUp || !ytPlayer) return;
     if (ytPlayer.state === 1 && ytPlayer.muted === false) verdict = 'loud';
     else if (ytPlayer.state === 1 && ytPlayer.muted === true) verdict = 'muted';
-    if (verdict === 'muted') soundFromBackground('youtube');
+    if (verdict === 'muted') soundFromBackground('youtube', 'default');
   };
 
   ytPlayer = createPlayer($('screen'), yt, {
     loop: true,
+    boostDb: settings.boostDb,
     onLap: unlockSnooze,
     onReady() {
-      ytPlayer.loud();
+      if (audioInBackground) ytPlayer.mute();
+      else ytPlayer.loud();
       ytPlayer.play();
       // Still not playing after a few seconds (and not just buffering): blocked.
       setTimeout(() => {
@@ -183,7 +211,7 @@ function playYouTube(yt) {
         verdict = 'blocked';
         ytPlayer.mute();
         ytPlayer.play();
-        soundFromBackground('youtube');
+        soundFromBackground('youtube', 'default');
       }, 5000);
     },
     onState(state) {
@@ -204,6 +232,7 @@ function playYouTube(yt) {
 
 // --- Buttons --------------------------------------------------------------
 function stopEverything() {
+  dismissed = true;
   video.pause();
   ytPlayer?.destroy();
   ytPlayer = null;
@@ -233,5 +262,5 @@ closeTabBtn.focus();
 
 // Start the video only now that the buttons work: setting up sound can hang
 // (say, on a computer with no audio device) and must never trap you here.
-if (settings.video === 'youtube' && settings.youtube?.id) playYouTube(settings.youtube);
-else playFile(settings.video).catch((err) => console.warn('[bas-kar-bhai] playback failed', err));
+const playback = settings.video === 'youtube' && settings.youtube?.id ? playYouTube(settings.youtube) : playFile(settings.video);
+playback.catch((err) => console.warn('[bas-kar-bhai] playback failed', err));

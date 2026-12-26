@@ -48,6 +48,9 @@ The code checks for features, not for browser names, except for `IS_FIREFOX` in 
   suspended while the overlay's runs. So on Firefox the blast plays with sound, and
   with the boost, right in the overlay, and the background player is only a
   fallback.
+- **YouTube boost** (`content/youtube.js`). Works the same as in Chrome, minus the
+  speaker choice. Firefox's Web Audio only starts if the computer has an audio output,
+  and it can take a second or two to wake up; until then the video plays unboosted.
 - **YouTube Referer** (`lib/youtube.js`). Firefox's `runtime.id` looks like
   `name@author`, which isn't a valid hostname label, so the rule uses the per-install
   extension UUID instead.
@@ -97,9 +100,28 @@ CI runs the suite on Chrome for Testing and on Firefox stable, then runs `web-ex
 
 ## Still to do
 
-- Publish on Firefox Add-ons: `npm run build:firefox` makes the zip in `dist/`. No
-  source upload is needed because there's no build step.
+- Publish on Firefox Add-ons (below).
+- Manual check with a real YouTube video: that the boost is audible, and in Chrome that
+  it plays on the speakers with Bluetooth headphones connected.
 - Manual check with two real computers signed in to the same Mozilla account: sync
   (the tests only cover one browser, with the other computer's data faked).
 - Manual check on real hardware: Bluetooth headphones connected, blast on Firefox
   (expected: it plays in the headphones, as the settings page says).
+
+## Publishing on Firefox Add-ons
+
+Release Firefox only keeps signed add-ons, and only Mozilla can sign one. Until then the
+extension is gone after every restart. The owner has to do this part:
+
+1. Decide on the add-on id in `extension/manifest.json`. It can't change after the first upload.
+2. Run `npm run lint:firefox` (0 errors expected) and `npm run build:firefox`, which writes
+   the zip to `dist/`.
+3. Sign in at <https://addons.mozilla.org/developers/> and choose **Submit a New Add-on**.
+4. Pick where it's distributed. **On this site** gives it a public listing. **On your own**
+   gives you a signed `.xpi` to share yourself, which also survives restarts.
+5. Upload the zip. Answer **No** when asked whether the code is minified or generated: there's no build step.
+6. For a listing, fill in the summary, a category, the MIT license, and screenshots
+   (`docs/settings.png` works). In the notes for reviewers, say why it needs access to all
+   sites (see the permissions table in the README) and how to trigger a blast: **Test the
+   blast** on the settings page.
+7. For every later upload, raise `version` in the manifest first.

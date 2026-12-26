@@ -7,13 +7,16 @@
 //   * Firefox: right in the background page, which has a DOM there.
 import { resolveVideoUrl } from './media-db.js';
 import { createPlayer } from './youtube.js';
-import { attachBoost, chooseOutput } from './loudness.js';
+import { attachBoost, chooseOutput, openSpeaker } from './loudness.js';
 import { loopClip } from './loop.js';
 
 let audio = null;
 let audioCtx = null;
 let currentUrl = null;
 let ytPlayer = null;
+let speaker = null;
+// The device a YouTube video's sound is really coming out of, once it is.
+let speakerLabel = null;
 
 export function stop() {
   generation++;
@@ -24,13 +27,16 @@ export function stop() {
   audioCtx = null;
   ytPlayer?.destroy();
   ytPlayer = null;
+  speaker?.close();
+  speaker = null;
+  speakerLabel = null;
   if (currentUrl?.startsWith('blob:')) URL.revokeObjectURL(currentUrl);
   currentUrl = null;
 }
 
 // Whether a blast is sounding right now.
 export function status() {
-  if (ytPlayer) return { playing: ytPlayer.state === 1 };
+  if (ytPlayer) return { playing: ytPlayer.state === 1, device: speakerLabel };
   return { playing: !!audio && !audio.paused && audio.currentTime > 0 };
 }
 
@@ -42,16 +48,45 @@ export async function play({ video: choice, youtube, clip = null, boostDb = 0, o
   stop();
   const mine = ++generation;
 
-  // YouTube's audio lives in a cross-origin frame: it can't be boosted or
-  // re-routed, only played at its own 100%.
+  // YouTube's audio lives in a cross-origin frame, which knows nothing of our
+  // output devices. So for the speakers, the frame sends the sound here.
   if (choice === 'youtube' && youtube?.id) {
+    let holdBack = false;
+    let onSamples = null;
+    const letGo = () => {
+      holdBack = false;
+      ytPlayer?.loud();
+    };
+    if (outputMode !== 'default') {
+      const output = await chooseOutput(outputMode, outputDevice);
+      const opened = output && (await openSpeaker(output.id));
+      if (mine !== generation) {
+        opened?.close();
+        return { device: null };
+      }
+      // The overlay can play it on the current output itself, picture and all.
+      if (!opened) throw new Error('no speakers to play on');
+      speaker = opened;
+      // Stay quiet until the sound is ours, or it starts in the headphones.
+      // If that doesn't happen, headphones it is.
+      holdBack = true;
+      setTimeout(() => mine === generation && holdBack && letGo(), 6000);
+      onSamples = (channels, rate) => {
+        speaker?.feed(channels, rate);
+        speakerLabel = output.label;
+      };
+    }
     ytPlayer = createPlayer(document.body, youtube, {
       loop: true,
+      boostDb,
+      onSamples,
+      onSound: letGo,
       onReady: () => {
-        ytPlayer.loud();
+        if (holdBack) ytPlayer.mute();
+        else ytPlayer.loud();
         ytPlayer.play();
       },
-      onState: (state) => state === 1 && ytPlayer?.loud(),
+      onState: (state) => state === 1 && !holdBack && ytPlayer?.loud(),
     });
     return { device: null };
   }

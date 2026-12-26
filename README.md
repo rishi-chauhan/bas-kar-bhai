@@ -4,7 +4,7 @@
 
 *बस कर भाई — "enough, bro."*
 
-**bas-kar-bhai** is a free, open-source screen time limit and website blocker-style extension for Chrome, Brave, Edge and Firefox: a screen-time tracker with consequences. Set a daily limit for YouTube, Instagram, X, whatever eats your day. When you blow past it, **a video slams onto your screen and blasts at full volume**. Everyone around you hears it, you get embarrassed, and you close the tab. That's the whole idea.
+**bas-kar-bhai** is a free, open-source screen time limit and website blocker-style extension for Chrome, Brave, Edge and Firefox: a screen-time tracker with consequences. Set a daily limit for YouTube, Instagram, X, whatever eats your day. When you blow past it, **a video slams onto your screen and blasts as loud as your browser can manage**. Everyone around you hears it, you get embarrassed, and you close the tab. That's the whole idea.
 
 It works in Chrome, Brave, Edge and other Chromium browsers, and in Firefox (140+) and Firefox-based browsers like Zen.
 
@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/ae683ed9-98fa-4c89-b72c-3ecc9dd146eb
 - **Daily limits per site.** A limit on `youtube.com` also covers `m.youtube.com`, `music.youtube.com`, etc.
 - **The blast:** a full-screen overlay with a loud siren/air-horn video. It pauses the page's own media, mounts inside fullscreen players, and keeps coming back every few minutes while you stay.
 - **Begging is allowed, after the shame:** "5 min aur" only unlocks once the video has played through once. The video itself loops (between your start/stop times, if you set them) until you leave.
-- **Use any YouTube video:** paste a link (youtu.be, watch, shorts, with or without `?t=`), optionally pick start/stop times. It plays at volume 100 inside the overlay.
+- **Use any YouTube video:** paste a link (youtu.be, watch, shorts, with or without `?t=`), optionally pick start/stop times. It gets the same loudness boost and speaker choice as the siren.
 - **Or bring your own file:** upload any video or audio clip (up to 60 MB).
 - **Badge** on the toolbar icon shows minutes left on the current site (`!!` once you're over).
 - **Popup** with today's usage, **settings page** with a 7-day history.
@@ -107,12 +107,12 @@ Why it asks for what it asks for:
 
 No browser extension can change your **system** volume (there's no API for it, and extensions can't fake the volume keys). So Bas Kar Bhai squeezes out every bit of loudness it can within that limit:
 
-- **Louder than 100%.** The bundled siren and uploaded files go through a Web Audio boost (+12 dB by default, up to +18 dB) and a limiter. Quiet phone-recorded clips come out far louder at the same system volume, without crackling.
+- **Louder than 100%.** The siren, your own clips and YouTube videos go through a Web Audio boost (+12 dB by default, up to +18 dB) and a limiter. Quiet phone-recorded clips come out far louder at the same system volume, without crackling.
 - **Muted tab? Not anymore.** If you muted the site in the browser, it gets unmuted before the blast, and again if you try to mute it during the blast.
 - **Always on the speakers** (not on Firefox, see [Differences on Firefox](#differences-on-firefox)). The blast plays on your built-in speakers, even while Bluetooth headphones are connected. Chrome only shows an extension your output devices after you allow microphone access, so the settings page asks once ("Find my speakers"). The mic is released immediately and nothing is recorded. The speakers are picked by name (e.g. "MacBook Pro Speakers", "Speakers (Realtek…)", "… Analog Stereo"), skipping headphones, HDMI monitors and virtual devices. If the guess is wrong you can pick the device yourself; if the mic is blocked or no speakers are found, it plays on the current output. Wired headphones usually share a device with the speakers, so they can't be skipped.
 - **Sound always plays.** If the site blocks autoplay with sound, the picture plays muted in the overlay and the sound comes from a hidden extension page instead (Chrome's offscreen page, Firefox's background page), which isn't subject to that rule.
 
-YouTube videos play at volume 100 but can't be boosted or sent to a specific device, because their audio lives inside YouTube's own player. For maximum damage, upload your clip as a file. If YouTube can't play at all (offline, video deleted, embedding disabled), the bundled siren plays instead.
+YouTube's audio lives inside YouTube's own player, so a small script inside the extension's own embed boosts it there, and passes it to the extension when it has to come out of the speakers. The tests check this against a stand-in for YouTube's player, not YouTube itself. If YouTube changes something and it stops working, the video plays at a plain 100% on the current output. An uploaded file doesn't depend on any of that. If YouTube can't play at all (offline, video deleted, embedding disabled), the bundled siren plays instead.
 
 ## Project layout
 
@@ -121,6 +121,7 @@ extension/
   manifest.json        MV3 manifest, shared by Chrome and Firefox
   background.js        service worker (Chrome) / event page (Firefox): time tracking, limits, triggering the blast
   content/inject.js    injected into the offending tab; mounts the overlay iframe
+  content/youtube.js   boosts the sound inside the extension's own YouTube embeds
   overlay/             the full-screen "BAS KAR BHAI!" overlay (extension page)
   offscreen/           Chrome's hidden page for the sound (lib/player.js does the playing)
   popup/               toolbar popup
@@ -150,6 +151,10 @@ Each browser gets a random device id and keeps tracking into its own local usage
 ### Why YouTube needs `declarativeNetRequest`
 
 YouTube refuses to play embeds that arrive without a `Referer` header ("Error 153"), and pages inside an extension don't send one. The worker installs one rule that sets `Referer: https://<extension-id>.chromiumapp.org/` (on Firefox, the per-install extension UUID instead of the id), only on the extension's own embed requests (they carry a `bkb=1` marker). YouTube embeds on other websites are untouched. The player is controlled through YouTube's iframe `postMessage` protocol, since MV3 extensions can't load the remote IFrame API script.
+
+### How YouTube videos get louder
+
+`content/youtube.js` runs only in `youtube-nocookie.com` embeds that carry the `bkb=1` marker, and does nothing until the extension's own page, as the embed's direct parent, asks. Videos you watch on YouTube and embeds on other websites are never touched. It runs the video through the same boost as everything else (`lib/loudness.js`). YouTube's frame can't see your speakers, so for those it sends the sound to the offscreen page, which plays it on the right device. It needs no extra permissions.
 
 ### Regenerating assets
 
@@ -208,7 +213,7 @@ npm run test:e2e:firefox
 
 `npm run lint:firefox` checks the extension with Mozilla's `web-ext` linter, the same checks Firefox Add-ons runs. It reports a few warnings about the Chrome-only parts (`offscreen`, `service_worker`); those are expected.
 
-Without a browser, those tests are skipped. The YouTube steps are skipped when YouTube can't be reached. The browser runs muted, so nothing blasts while you test.
+Without a browser, those tests are skipped. The steps that need the real YouTube are skipped when it can't be reached; the boost and speaker tests use a local stand-in and need `openssl`. On Firefox, the boost tests are skipped if the computer has no audio output. The browser runs muted, so nothing blasts while you test.
 
 GitHub Actions runs the full suite on Chrome for Testing and on Firefox, plus the Firefox linter, on every push to `main` and on every pull request ([`.github/workflows/test.yml`](.github/workflows/test.yml)).
 
@@ -218,7 +223,7 @@ GitHub Actions runs the full suite on Chrome for Testing and on Firefox, plus th
 npm run build:firefox
 ```
 
-That writes a zip to `dist/` (ignored by git), ready to upload to [Firefox Add-ons](https://addons.mozilla.org/developers/). There's no build step, so no source code upload is needed. The add-on id in `manifest.json` (`browser_specific_settings.gecko.id`) becomes permanent with the first upload, so settle it before then.
+That writes a zip to `dist/` (ignored by git), ready to upload to [Firefox Add-ons](https://addons.mozilla.org/developers/). There's no build step, so no source code upload is needed. The add-on id in `manifest.json` (`browser_specific_settings.gecko.id`) becomes permanent with the first upload, so settle it before then. The full checklist is in [docs/FIREFOX.md](docs/FIREFOX.md#publishing-on-firefox-add-ons).
 
 ## License
 
