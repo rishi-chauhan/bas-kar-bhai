@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>bas-kar-bhai: screen time limit browser extension for Chrome and Firefox</title>
-<meta name="description" content="Bas Kar Bhai is a free screen time limit extension for Chrome, Brave, Edge and Firefox that plays a loud video when you exceed your daily limit on YouTube, Instagram or any site.">
+<meta name="description" content="You ignore polite reminders. Bas Kar Bhai is a free screen time limit extension for Chrome and Firefox that blasts a siren video at full volume when you go over.">
 <link rel="canonical" href="https://rishi-chauhan.github.io/bas-kar-bhai/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="bas-kar-bhai: screen time limit browser extension for Chrome and Firefox">
-<meta property="og:description" content="Bas Kar Bhai is a free screen time limit extension for Chrome, Brave, Edge and Firefox that plays a loud video when you exceed your daily limit on YouTube, Instagram or any site.">
+<meta property="og:description" content="You ignore polite reminders. Bas Kar Bhai is a free screen time limit extension for Chrome and Firefox that blasts a siren video at full volume when you go over.">
 <meta property="og:url" content="https://rishi-chauhan.github.io/bas-kar-bhai/">
 <meta property="og:image" content="https://rishi-chauhan.github.io/bas-kar-bhai/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffd60a">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Bas Kar Bhai", "alternateName": "bas-kar-bhai", "description": "Bas Kar Bhai is a free screen time limit extension for Chrome, Brave, Edge and Firefox that plays a loud video when you exceed your daily limit on YouTube, Instagram or any site.", "url": "https://rishi-chauhan.github.io/bas-kar-bhai/", "codeRepository": "https://github.com/rishi-chauhan/bas-kar-bhai", "applicationCategory": "BrowserApplication", "operatingSystem": "Chrome, Brave, Edge, Firefox", "author": {"@type": "Person", "name": "Rishi Chauhan", "url": "https://github.com/rishi-chauhan"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Bas Kar Bhai", "alternateName": "bas-kar-bhai", "description": "You ignore polite reminders. Bas Kar Bhai is a free screen time limit extension for Chrome and Firefox that blasts a siren video at full volume when you go over.", "url": "https://rishi-chauhan.github.io/bas-kar-bhai/", "codeRepository": "https://github.com/rishi-chauhan/bas-kar-bhai", "applicationCategory": "BrowserApplication", "operatingSystem": "Chrome, Brave, Edge, Firefox", "author": {"@type": "Person", "name": "Rishi Chauhan", "url": "https://github.com/rishi-chauhan"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <link rel="icon" href="icon.png">
 <link rel="preload" href="fonts/baloo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -103,11 +103,11 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer span{margin-right:aut
 <body>
 <div class="tape"></div>
 <header class="hero band"><div class="in">
-<nav aria-label="Main"><a href="#top"><img src="icon.png" alt="">bas-kar-bhai</a><a class="opt" href="#rules">How it works</a><a class="opt" href="#install">Install</a><a href="https://github.com/rishi-chauhan/bas-kar-bhai">GitHub</a></nav>
+<nav aria-label="Main"><a href="#top"><img src="icon.png" alt="">bas-kar-bhai</a><a class="opt" href="#rules">But what if I…</a><a class="opt" href="#install">Install</a><a href="https://github.com/rishi-chauhan/bas-kar-bhai">GitHub</a></nav>
 <div class="split" id="top">
 <div><h1><span class="en">Bas Kar Bhai</span><span class="hi" lang="hi">बस कर भाई!</span></h1>
-<p class="lead">A screen time limit extension with no manners. Blow past your daily limit and a siren video slams onto your screen at full volume.</p>
-<div class="cta"><a class="btn black" href="#install">Install it free</a><button class="red" id="blast" type="button">Blast me, with sound</button></div></div>
+<p class="lead">You can ignore a polite reminder. Try ignoring a siren. Set a daily limit for YouTube, Instagram or any site, and when you cross it, this lands on your screen at full volume.</p>
+<div class="cta"><a class="btn black" href="#install">Install it free</a><button class="red" id="blast" type="button">Hear it (volume warning)</button></div></div>
 <div><div class="win" id="win">
 <div class="bar"><i></i><i></i><i></i><span class="url">just-one-more-video.com</span><span class="clock over" id="clock">30 / 30 min</span></div>
 <div class="page"><div class="feed" id="feed" aria-hidden="true"></div>
@@ -116,26 +116,27 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer span{margin-right:aut
 <div class="row"><button class="red" id="close" type="button">Close this tab</button><button id="more" type="button" disabled>5 min aur, please</button></div></div><div class="tape"></div></div></div>
 <div class="done" id="done" hidden>Shabash. Go do your work.<button id="again" type="button">Waste time again</button></div>
 </div></div>
-<p class="cap">A demo of what happens in your own tab. Begging unlocks once you've sat through the video.</p></div>
+<p class="cap">That's the real video. Sit through it once and you're allowed to beg for five more minutes.</p></div>
 </div></div></header>
 <div class="tape"></div>
 <main>
 <section class="loud band"><div class="in">
-<div><h2>Louder than 100%</h2><p>Quiet clips get boosted by up to 18 dB. Muted the tab? It unmutes it. Wearing Bluetooth headphones? In Chrome it plays on your laptop speakers instead, so everyone knows.</p></div>
-<div class="meter"><div>Your clip<u style="--w:34%"></u></div><div>A normal website blocker<u style="--w:0%"></u></div><div class="max">Bas Kar Bhai<u></u></div></div>
+<div><h2>Everyone will know</h2><p>Embarrassment is the whole point. Muted the tab? It unmutes it. Clip too quiet? It gets boosted by up to 18 dB. Hiding behind Bluetooth headphones? In Chrome, let it find your speakers once and the siren plays out loud anyway.</p></div>
+<div class="meter"><div>Your video, before the boost<u style="--w:34%"></u></div><div>A polite reminder<u style="--w:0%"></u></div><div class="max">Your video, after<u></u></div></div>
 </div></section>
 <section class="rules band" id="rules"><div class="in">
-<h2>The house rules</h2>
+<h2>Every excuse, covered</h2>
 <div class="grid">
-<div><h3>You set the limit. It keeps count.</h3><p>30 minutes for YouTube, 15 for Instagram, whatever eats your day. Time only counts while the tab is actually in front of you, and a video playing with sound always counts.</p></div>
-<div><h3>It comes back</h3><p>Stay on the site and the blast returns every few minutes.</p></div>
-<div><h3>Pick your poison</h3><p>Use the bundled siren, any YouTube video, or a clip of your own up to 60 MB.</p></div>
-<div><h3>No second laptop trick</h3><p>Turn on sync and time adds up across your computers.</p></div>
-<div><h3>Nobody else is watching</h3><p>No servers, no accounts, no analytics. Your history stays in your browser, or in your own browser account if you turn on sync.</p></div>
-<div style="background:var(--y)"><h3>See the damage</h3><p>Today's time in the popup, a 7-day history in settings.</p></div>
+<div><h3>"It was only ten minutes"</h3><p>It was thirty-four. The clock runs while the site is in front of you, even if you're just lying there watching. Switch tabs and it stops, so work time is never counted against you.</p></div>
+<div><h3>"I'll just sit through it"</h3><p>It comes back every two minutes until you leave.</p></div>
+<div><h3>"I'll get used to the siren"</h3><p>Swap it for any YouTube video or a clip of your own. A voice note from your mother, for example.</p></div>
+<div><h3>"I'll use my other laptop"</h3><p>Turn on sync and they share one limit. Chrome syncs with Chrome, Firefox with Firefox.</p></div>
+<div><h3>"So now it's spying on me?"</h3><p>Only you can see any of it. There's no account, no server and no analytics. Your history stays in your browser. If you turn on sync, it travels through your own browser account.</p></div>
+<div style="background:var(--y)"><h3>"I'm hardly ever on it"</h3><p>Open the settings and look at your last seven days.</p></div>
 </div></div></section>
 <section class="inst band" id="install"><div class="in">
 <h2>Install it before you change your mind</h2>
+<p style="margin-top:20px;max-width:62ch">It isn't in the browser stores yet, so you add it by hand. It takes five steps, once. Your browser will warn that it can see the sites you visit. It has to, or it couldn't tell when you're on YouTube.</p>
 <div class="cols">
 <article><h3>Chrome, Brave, Edge</h3><ol><li><a href="https://github.com/rishi-chauhan/bas-kar-bhai/archive/refs/heads/main.zip">Download the ZIP</a> and unzip it</li><li>Open <code>chrome://extensions</code></li><li>Turn on Developer mode</li><li>Click Load unpacked and pick the <code>extension</code> folder</li><li>Set your limits, then hit Test the blast</li></ol></article>
 <article><h3>Firefox 140+, Zen</h3><ol><li><a href="https://github.com/rishi-chauhan/bas-kar-bhai/archive/refs/heads/main.zip">Download the ZIP</a> and unzip it</li><li>Open <code>about:debugging#/runtime/this-firefox</code></li><li>Click Load Temporary Add-on</li><li>Pick <code>extension/manifest.json</code></li><li>Reload it after each browser restart, until it's on Firefox Add-ons</li></ol></article>
