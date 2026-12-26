@@ -21,8 +21,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // nothing was attached (no boost wanted, or the browser wouldn't start audio
 // here, in which case `media` is left untouched and still plays normally).
 // Must be called at most once per media element.
-export async function attachBoost(media, { boostDb = 0, sinkId = '' } = {}) {
-  if (!boostDb && !sinkId) return null;
+// `patienceMs`: how long audio may take to start.
+// With `onSamples(channels, rate)`, the sound goes there instead of to a device.
+export async function attachBoost(media, { boostDb = 0, sinkId = '', onSamples = null, patienceMs = 400 } = {}) {
+  if (!boostDb && !sinkId && !onSamples) return null;
 
   // Firefox can't point an AudioContext at a device (it ignores `sinkId`), so
   // there the boosted sound leaves through an <audio> element that can.
@@ -38,7 +40,7 @@ export async function attachBoost(media, { boostDb = 0, sinkId = '' } = {}) {
 
   // The site's autoplay rules apply to AudioContext too. If it won't start,
   // hooking the element up would silence it, so back off.
-  if (ctx.state !== 'running') await Promise.race([ctx.resume(), sleep(400)]);
+  if (ctx.state !== 'running') await Promise.race([ctx.resume(), sleep(patienceMs)]);
   if (ctx.state !== 'running') {
     ctx.close();
     return null;
@@ -56,6 +58,14 @@ export async function attachBoost(media, { boostDb = 0, sinkId = '' } = {}) {
   limiter.release.value = 0.15;
 
   source.connect(gain).connect(limiter);
+  if (onSamples) {
+    // Deprecated, but an AudioWorklet would have to load its code past the
+    // CSP of the page this runs in. It outputs silence.
+    const tap = ctx.createScriptProcessor(4096, 2, 2);
+    tap.onaudioprocess = ({ inputBuffer: b }) => onSamples([0, 1].map((c) => b.getChannelData(c).slice()), b.sampleRate);
+    limiter.connect(tap).connect(ctx.destination);
+    return ctx;
+  }
   if (sinkId && !ctxSink && (await routeToDevice(ctx, limiter, sinkId))) return ctx;
   limiter.connect(ctx.destination);
   return ctx;
@@ -81,6 +91,36 @@ async function routeToDevice(ctx, node, sinkId) {
     return close();
   };
   return true;
+}
+
+// Plays samples from `onSamples` above on device `sinkId`. Returns
+// { feed(channels, rate), close() }, or null if the device can't be used.
+export async function openSpeaker(sinkId) {
+  const ctx = new AudioContext();
+  try {
+    await ctx.setSinkId(sinkId);
+  } catch {
+    ctx.close();
+    return null;
+  }
+  let next = 0;
+  return {
+    feed(channels, rate) {
+      const now = ctx.currentTime;
+      // Start (or restart after a gap) with a small cushion; if the two devices'
+      // clocks drift apart, drop a chunk rather than fall further behind.
+      if (next < now) next = now + 0.2;
+      else if (next > now + 1) return;
+      const buffer = ctx.createBuffer(channels.length, channels[0].length, rate);
+      channels.forEach((c, i) => buffer.copyToChannel(c, i));
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start(next);
+      next += buffer.duration;
+    },
+    close: () => ctx.close(),
+  };
 }
 
 // ---------------------------------------------------------------------------
