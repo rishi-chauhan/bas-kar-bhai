@@ -10,22 +10,172 @@
 <meta property="og:title" content="bas-kar-bhai: screen time limit browser extension for Chrome and Firefox">
 <meta property="og:description" content="Bas Kar Bhai is a free screen time limit extension for Chrome, Brave, Edge and Firefox that plays a loud video when you exceed your daily limit on YouTube, Instagram or any site.">
 <meta property="og:url" content="https://rishi-chauhan.github.io/bas-kar-bhai/">
-<meta property="og:image" content="https://rishi-chauhan.github.io/bas-kar-bhai/settings.png">
+<meta property="og:image" content="https://rishi-chauhan.github.io/bas-kar-bhai/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffd60a">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Bas Kar Bhai", "alternateName": "bas-kar-bhai", "description": "Bas Kar Bhai is a free screen time limit extension for Chrome, Brave, Edge and Firefox that plays a loud video when you exceed your daily limit on YouTube, Instagram or any site.", "url": "https://rishi-chauhan.github.io/bas-kar-bhai/", "codeRepository": "https://github.com/rishi-chauhan/bas-kar-bhai", "applicationCategory": "BrowserApplication", "operatingSystem": "Chrome, Brave, Edge, Firefox", "author": {"@type": "Person", "name": "Rishi Chauhan", "url": "https://github.com/rishi-chauhan"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:2rem 1rem;color-scheme:light dark}img{max-width:100%;height:auto}</style>
+<link rel="icon" href="icon.png">
+<link rel="preload" href="fonts/baloo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Baloo;src:url(fonts/baloo.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Baloo;src:url(fonts/baloo-hi.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0900-097F}
+:root{color-scheme:light;--y:#ffd60a;--r:#ff2d55;--k:#141414;--p:#fffbea}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--y);color:var(--k);font:500 18px/1.5 Baloo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}h1,h2,h3,p,ol,ul{margin:0}
+h1,h2{font-weight:800;line-height:.92;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(40px,6.4vw,80px)}h3{font-size:25px;line-height:1.15;font-weight:800}
+:focus-visible{outline:4px solid #2f7bff;outline-offset:3px}
+.tape{height:22px;background:repeating-linear-gradient(-45deg,var(--y) 0 22px,var(--k) 22px 44px)}
+.band{padding:clamp(48px,7vw,96px) max(5vw,20px)}.in{max-width:1200px;margin-inline:auto}
+button,.btn{font:800 18px/1.1 Baloo,sans-serif;color:var(--k);background:#fff;border:3px solid var(--k);border-radius:12px;box-shadow:4px 4px 0 var(--k);padding:12px 18px;min-height:48px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;transition:transform .08s,box-shadow .08s}
+button:hover:not(:disabled),.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--k)}
+button:active:not(:disabled){transform:translate(4px,4px);box-shadow:0 0 0 var(--k)}
+button:disabled{color:#6b675a;background:#efe8cd;cursor:not-allowed}
+.red{background:var(--r);color:var(--k)}.black{background:var(--k);color:var(--y)}
+
+.hero{padding-top:14px}
+nav{display:flex;gap:24px;align-items:center;font-weight:700}
+nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
+nav a:first-child{margin-right:auto;display:flex;gap:10px;align-items:center}nav img{width:34px;height:34px}
+.split{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:36px 56px;align-items:center;margin-top:clamp(16px,3vw,36px)}
+h1 span{display:block}h1 .en{font-size:clamp(68px,10.4vw,142px);line-height:.8}
+h1 .hi{font-size:clamp(34px,4.7vw,64px);line-height:1.2;margin-top:18px;letter-spacing:0}
+.split p.lead{font-size:clamp(19px,1.8vw,23px);line-height:1.35;margin:14px 0 24px;max-width:32ch}
+.cta{display:flex;flex-wrap:wrap;gap:14px}
+
+.win{border:4px solid var(--k);border-radius:18px;background:#fff;box-shadow:12px 12px 0 var(--k);overflow:hidden;position:relative}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:4px solid var(--k);background:var(--p)}
+.bar i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--k);background:var(--r)}.bar i:nth-child(2){background:var(--y)}.bar i:nth-child(3){background:#17b26a}
+.url{flex:1;border:2.5px solid var(--k);border-radius:99px;padding:2px 14px;font-size:15px;background:#fff;margin-left:6px;white-space:nowrap;overflow:hidden}
+.clock{font-weight:800;font-variant-numeric:tabular-nums;background:var(--k);color:var(--y);border-radius:8px;padding:3px 10px;font-size:16px;white-space:nowrap}
+.clock.over{background:var(--r);color:var(--k)}
+.page{height:clamp(400px,41vw,520px);position:relative;overflow:hidden}
+.feed{padding:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;font-size:14px;line-height:1.25;font-weight:600}
+.feed.run{animation:up 9s linear infinite}
+@keyframes up{to{transform:translateY(-50%)}}
+.feed svg{width:100%;display:block;border-radius:10px;margin-bottom:6px}
+.pop{position:absolute;inset:0;display:grid;place-items:center;background:#141414d9;padding:14px}
+.card{background:var(--y);border:3px solid var(--k);border-radius:16px;overflow:hidden;width:min(100%,460px)}
+.pop .tape{height:12px}
+.pop .pad{padding:12px 16px 14px}
+.pop b.t{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;font-size:clamp(25px,2.8vw,37px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.pop b.t span{font-size:.65em;letter-spacing:0}
+.pop video{width:100%;aspect-ratio:16/9;max-height:205px;object-fit:cover;display:block;border:3px solid var(--k);border-radius:10px;background:var(--k);margin:6px 0 10px}
+.pop .row{display:flex;flex-wrap:wrap;gap:10px}.pop button{font-size:15px;padding:8px 12px;min-height:44px}
+.slam .card{animation:slam .35s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes slam{from{transform:scale(1.7) rotate(-7deg);opacity:0}}
+.win.shake{animation:shake .45s .2s}
+@keyframes shake{20%{transform:translate(-9px,3px) rotate(-1deg)}40%{transform:translate(9px,-3px) rotate(1deg)}60%{transform:translate(-5px)}80%{transform:translate(5px)}}
+.done{position:absolute;inset:0;background:#17b26a;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:24px;font-weight:800;font-size:clamp(28px,3.6vw,46px);line-height:1}
+[hidden]{display:none!important}
+.cap{font-size:15px;margin-top:22px}
+
+.loud{background:var(--r)}
+.loud .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 72px;align-items:center}
+.loud p{margin-top:20px;max-width:44ch;font-size:20px;line-height:1.4}
+.meter{display:grid;gap:18px}
+.meter div{font-weight:800;font-size:19px}
+.meter u{display:block;height:46px;border:4px solid var(--k);border-radius:10px;margin-top:4px;text-decoration:none;background:repeating-linear-gradient(90deg,transparent 0 16px,var(--r) 16px 20px),linear-gradient(var(--k),var(--k)) 0/var(--w) 100% no-repeat}
+.meter .max u{background:repeating-linear-gradient(90deg,transparent 0 16px,var(--r) 16px 20px),var(--y)}
+
+.rules{background:var(--p)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;margin-top:40px}
+.grid>div{grid-column:span 2;border:3px solid var(--k);border-radius:16px;box-shadow:6px 6px 0 var(--k);padding:22px 24px;background:#fff}
+.grid>div:nth-child(1),.grid>div:nth-child(5){grid-column:span 4;background:var(--y)}
+.grid>div:nth-child(3),.grid>div:nth-child(4){grid-column:span 3}
+.grid>div:nth-child(5){background:var(--k);color:var(--p)}
+.grid p{margin-top:8px;max-width:56ch}
+.inst .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:36px}
+.inst article{border:4px solid var(--k);border-radius:18px;background:#fff;padding:clamp(20px,3vw,34px);box-shadow:8px 8px 0 var(--k)}
+.inst ol{padding-left:1.3em;margin-top:14px;display:grid;gap:8px}.inst li::marker{font-weight:800}
+code{font:600 .86em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--p);border-radius:5px;padding:2px 6px;overflow-wrap:anywhere}
+.inst .cta{margin-top:36px}
+footer{background:var(--k);color:var(--p);padding:28px max(5vw,20px)}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer span{margin-right:auto}footer a,footer span{padding-block:8px}
+@media(max-width:860px){.split,.loud .in,.inst .cols{grid-template-columns:minmax(0,1fr)}.page{height:440px}.feed{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>div,.grid>div:nth-child(n){grid-column:1/-1}.win{box-shadow:7px 7px 0 var(--k)}nav .opt{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-<h1>Bas Kar Bhai (bas-kar-bhai)</h1>
-<p>Bas Kar Bhai is a free screen time limit extension for Chrome, Brave, Edge and Firefox that plays a loud video when you exceed your daily limit on YouTube, Instagram or any site.</p>
-<p><a href="https://github.com/rishi-chauhan/bas-kar-bhai">bas-kar-bhai source code and install guide on GitHub</a></p>
-<img src="settings.png" alt="Bas Kar Bhai settings page with daily limits and usage chart">
-<h2>Features</h2>
-<ul>
-<li>Daily time limits per website</li>
-<li>Full-screen video blast when the limit is reached</li>
-<li>Private: no accounts, servers or analytics</li>
-</ul>
-<p>Free and open source (MIT). By <a href="https://github.com/rishi-chauhan">Rishi Chauhan</a>.</p>
+<div class="tape"></div>
+<header class="hero band"><div class="in">
+<nav aria-label="Main"><a href="#top"><img src="icon.png" alt="">bas-kar-bhai</a><a class="opt" href="#rules">How it works</a><a class="opt" href="#install">Install</a><a href="https://github.com/rishi-chauhan/bas-kar-bhai">GitHub</a></nav>
+<div class="split" id="top">
+<div><h1><span class="en">Bas Kar Bhai</span><span class="hi" lang="hi">बस कर भाई!</span></h1>
+<p class="lead">A screen time limit extension with no manners. Blow past your daily limit and a siren video slams onto your screen at full volume.</p>
+<div class="cta"><a class="btn black" href="#install">Install it free</a><button class="red" id="blast" type="button">Blast me, with sound</button></div></div>
+<div><div class="win" id="win">
+<div class="bar"><i></i><i></i><i></i><span class="url">just-one-more-video.com</span><span class="clock over" id="clock">30 / 30 min</span></div>
+<div class="page"><div class="feed" id="feed" aria-hidden="true"></div>
+<div class="pop" id="pop"><div class="card"><div class="tape"></div><div class="pad"><b class="t">BAS KAR BHAI! <span lang="hi">बस कर भाई!</span></b>
+<video id="vid" src="blast.mp4" poster="blast.jpg" muted playsinline preload="none" aria-label="The bundled siren video"></video>
+<div class="row"><button class="red" id="close" type="button">Close this tab</button><button id="more" type="button" disabled>5 min aur, please</button></div></div><div class="tape"></div></div></div>
+<div class="done" id="done" hidden>Shabash. Go do your work.<button id="again" type="button">Waste time again</button></div>
+</div></div>
+<p class="cap">A demo of what happens in your own tab. Begging unlocks once you've sat through the video.</p></div>
+</div></div></header>
+<div class="tape"></div>
+<main>
+<section class="loud band"><div class="in">
+<div><h2>Louder than 100%</h2><p>Quiet clips get boosted by up to 18 dB. Muted the tab? It unmutes it. Wearing Bluetooth headphones? In Chrome it plays on your laptop speakers instead, so everyone knows.</p></div>
+<div class="meter"><div>Your clip<u style="--w:34%"></u></div><div>A normal website blocker<u style="--w:0%"></u></div><div class="max">Bas Kar Bhai<u></u></div></div>
+</div></section>
+<section class="rules band" id="rules"><div class="in">
+<h2>The house rules</h2>
+<div class="grid">
+<div><h3>You set the limit. It keeps count.</h3><p>30 minutes for YouTube, 15 for Instagram, whatever eats your day. Time only counts while the tab is actually in front of you, and a video playing with sound always counts.</p></div>
+<div><h3>It comes back</h3><p>Stay on the site and the blast returns every few minutes.</p></div>
+<div><h3>Pick your poison</h3><p>Use the bundled siren, any YouTube video, or a clip of your own up to 60 MB.</p></div>
+<div><h3>No second laptop trick</h3><p>Turn on sync and time adds up across your computers.</p></div>
+<div><h3>Nobody else is watching</h3><p>No servers, no accounts, no analytics. Your history stays in your browser, or in your own browser account if you turn on sync.</p></div>
+<div style="background:var(--y)"><h3>See the damage</h3><p>Today's time in the popup, a 7-day history in settings.</p></div>
+</div></div></section>
+<section class="inst band" id="install"><div class="in">
+<h2>Install it before you change your mind</h2>
+<div class="cols">
+<article><h3>Chrome, Brave, Edge</h3><ol><li><a href="https://github.com/rishi-chauhan/bas-kar-bhai/archive/refs/heads/main.zip">Download the ZIP</a> and unzip it</li><li>Open <code>chrome://extensions</code></li><li>Turn on Developer mode</li><li>Click Load unpacked and pick the <code>extension</code> folder</li><li>Set your limits, then hit Test the blast</li></ol></article>
+<article><h3>Firefox 140+, Zen</h3><ol><li><a href="https://github.com/rishi-chauhan/bas-kar-bhai/archive/refs/heads/main.zip">Download the ZIP</a> and unzip it</li><li>Open <code>about:debugging#/runtime/this-firefox</code></li><li>Click Load Temporary Add-on</li><li>Pick <code>extension/manifest.json</code></li><li>Reload it after each browser restart, until it's on Firefox Add-ons</li></ol></article>
+</div>
+<div class="cta"><a class="btn black" href="https://github.com/rishi-chauhan/bas-kar-bhai">Read the code on GitHub</a></div>
+</div></section>
+</main>
+<div class="tape"></div>
+<footer><div class="in"><span>MIT licensed. By <a href="https://github.com/rishi-chauhan">Rishi Chauhan</a></span><a href="https://rishi-chauhan.github.io/expense_tracker/">Paisa Kidhar Gaya?!</a><a href="https://rishi-chauhan.github.io/imghist/">imghist</a></div></footer>
+<script>{
+const $=id=>document.getElementById(id),win=$('win'),pop=$('pop'),vid=$('vid'),clock=$('clock'),feed=$('feed'),done=$('done'),more=$('more')
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches
+const art=[['#ff8fa3','<circle cx="80" cy="52" r="26" fill="#141414"/><path d="M58 38l4-22 16 12zM102 38l-4-22-16 12z" fill="#141414"/><circle cx="71" cy="50" r="5" fill="#ffd60a"/><circle cx="89" cy="50" r="5" fill="#ffd60a"/>','Cat stares at wall, part 9'],
+['#7cc7ff','<path d="M0 90V62q40-26 80 0t80 0v28z" fill="#1d5fbf"/><circle cx="122" cy="26" r="13" fill="#ffd60a"/>','10 hours of waves'],
+['#17b26a','<path d="M50 60h60l-8 22H58z" fill="#fffbea"/><path d="M46 58q34-44 68 0z" fill="#ff8a1f"/><circle cx="72" cy="46" r="3" fill="#141414"/><circle cx="90" cy="48" r="3" fill="#141414"/>','Biryani in a tiny kitchen'],
+['#ffb000','<rect x="34" y="40" width="92" height="26" rx="8" fill="#ff2d55"/><path d="M54 40l10-18h34l12 18z" fill="#fffbea"/><circle cx="56" cy="68" r="10" fill="#141414"/><circle cx="106" cy="68" r="10" fill="#141414"/>','Man restores 1983 car'],
+['#c8b6ff','<rect x="62" y="16" width="36" height="60" rx="7" fill="#141414"/><rect x="67" y="22" width="26" height="44" fill="#ff2d55"/>','You need this phone (you do not)'],
+['#fffbea','<circle cx="80" cy="46" r="28" fill="#ff8a1f" stroke="#141414" stroke-width="4"/><path d="M52 46h56M80 18v56" stroke="#141414" stroke-width="4"/>','Best dunks you missed']]
+const cards=art.map(([c,s,t])=>`<div><svg viewBox="0 0 160 90"><rect width="160" height="90" fill="${c}"/>${s}</svg>${t}</div>`).join('')
+feed.innerHTML=cards.repeat(4)
+let timer
+const slam=()=>{
+  clearInterval(timer);feed.classList.remove('run');done.hidden=true;more.disabled=true
+  clock.textContent='30 / 30 min';clock.classList.add('over')
+  pop.hidden=false;pop.classList.add('slam');win.classList.add('shake')
+  vid.currentTime=0;vid.play().catch(()=>{})
+}
+const scroll=from=>{
+  let m=from;clearInterval(timer);vid.pause();vid.muted=true
+  pop.hidden=true;done.hidden=true;pop.classList.remove('slam');win.classList.remove('shake');feed.classList.add('run')
+  clock.classList.remove('over')
+  const tick=()=>{clock.textContent=`${m} / 30 min`;if(m++>=30)slam()}
+  tick();timer=setInterval(tick,420)
+}
+vid.onended=()=>{more.disabled=false;if(vid.muted){vid.currentTime=0;vid.play().catch(()=>{})}}
+$('blast').onclick=()=>{vid.muted=false;slam();win.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})}
+$('close').onclick=()=>{vid.pause();vid.muted=true;pop.hidden=true;done.hidden=false;$('again').focus({preventScroll:true})}
+more.onclick=()=>scroll(25)
+$('again').onclick=()=>scroll(22)
+if(still)more.disabled=false;else scroll(23)
+}</script>
 </body>
 </html>
