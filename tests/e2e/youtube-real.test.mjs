@@ -13,12 +13,13 @@ test('the boost makes a real YouTube video louder', { skip, timeout: 90000 }, as
   const b = await launch({ fakeDevices: true });
   try {
     const { o } = await openOptions(b);
-    // The same few seconds of Big Buck Bunny each time.
+    // The same few seconds of Big Buck Bunny each time. From the start: YouTube
+    // may send a fresh browser profile nothing past a video's first minute.
     const listen = (boostDb) => o.ev(`(async () => {
       const { createPlayer } = await import('/lib/youtube.js');
       const box = document.body.appendChild(document.createElement('div'));
       let on = false; let played = false; let error = null; let sum = 0; let n = 0;
-      const player = createPlayer(box, { id: 'aqz-KE-bpKQ', start: 60, end: 75 }, { boostDb: ${boostDb},
+      const player = createPlayer(box, { id: 'aqz-KE-bpKQ', start: 0, end: 15 }, { boostDb: ${boostDb},
         onReady: () => { player.loud(); player.play(); }, onSound: () => (on = true),
         onState: (s) => { if (s === 1) played = true; }, onError: (e) => (error = String(e?.message ?? e)),
         onSamples: ([left]) => { if (left.some((x) => x)) for (const x of left) { sum += x * x; n++; } } });

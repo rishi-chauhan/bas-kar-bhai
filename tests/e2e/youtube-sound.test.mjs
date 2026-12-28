@@ -9,7 +9,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { skipReason, launch, serve, connect, waitFor, sleep, openOptions } from './browser.mjs';
-import { fakeYouTube, NORMAL, SWAPS_SOURCE } from './fake-youtube.mjs';
+import { fakeYouTube, NORMAL, STALLS, SWAPS_SOURCE } from './fake-youtube.mjs';
 
 let skip = skipReason();
 try { execFileSync('openssl', ['version']); } catch { skip ||= 'openssl not found'; }
@@ -122,6 +122,8 @@ if (skip) {
         const { info } = JSON.parse(e.data); if (info?.playerState !== undefined) { seen.state = info.playerState; seen.muted = info.muted; } }); return true; })()`);
       return {
         seen: () => f.ev('seen'),
+        siren: () => f.ev(`(() => { const v = document.getElementById('video');
+          return { playing: !v.hidden && !v.paused && v.currentTime > 0, muted: v.muted, youtube: !!document.querySelector('#screen iframe') }; })()`),
         hint: () => f.ev(`document.getElementById('soundHint').hidden ? null : document.getElementById('soundHint').textContent`),
         async end() {
           await f.ev(`document.getElementById('closeTab').click(), true`, { gesture: true });
@@ -145,6 +147,18 @@ if (skip) {
       assert.equal((await status()).playing, false);
       await x.end();
     });
+
+    for (const outputMode of b.kind === 'chrome' ? ['default', 'auto'] : ['default']) {
+      await test(`a video that stalls without an error gives way to the siren (${outputMode})`, async () => {
+        const x = await blast(`stalls-${outputMode}.html`, { outputMode, youtube: { id: STALLS, start: 0, end: 0 } });
+        const s = await waitFor(async () => { const s = await x.siren(); return s.playing && s; }, { timeout: 20000, what: 'siren' });
+        assert.equal(s.youtube, false);
+        // For the speakers, the sound comes from the background and the picture is silent.
+        await waitFor(async () => (await status()).playing === (outputMode === 'auto'), { what: 'sound in the right place' });
+        assert.equal(s.muted, outputMode === 'auto');
+        await x.end();
+      });
+    }
 
     await test('blast on a site nobody has clicked: Chrome plays it in the background instead', chromeOnly, async () => {
       const x = await blast('unclicked.html', { outputMode: 'default' }, { clicked: false });

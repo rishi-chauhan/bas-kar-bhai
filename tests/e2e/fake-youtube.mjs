@@ -19,6 +19,7 @@ const TONE = readFileSync(new URL('../fixtures/tone.webm', import.meta.url));
 // Video ids that behave differently.
 export const NORMAL = 'normal_____';
 export const SWAPS_SOURCE = 'swaps______'; // moves to a file on another origin mid-play, once
+export const STALLS = 'stalls_____'; // looks fine, but no data ever comes
 
 const PAGE = `<!doctype html><title>fake embed</title><video playsinline></video><script nonce="t">
   const video = document.querySelector('video');
@@ -47,6 +48,7 @@ const PAGE = `<!doctype html><title>fake embed</title><video playsinline></video
   const ms = new MediaSource();
   video.src = URL.createObjectURL(ms);
   ms.addEventListener('sourceopen', async () => {
+    if (id === '${STALLS}') return;
     const sb = ms.addSourceBuffer('video/webm; codecs="opus"');
     sb.addEventListener('updateend', () => ms.readyState === 'open' && ms.endOfStream());
     sb.appendBuffer(await (await fetch('/tone.webm')).arrayBuffer());

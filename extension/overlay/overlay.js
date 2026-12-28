@@ -226,6 +226,18 @@ async function playYouTube(yt) {
 
   // No answer from YouTube at all (offline, blocked): use the siren.
   setTimeout(() => !ytPlayer?.connected && giveUp(), 8000);
+  // It can also stall without an error, at the start or midway: YouTube
+  // sometimes just stops sending a video. Silence isn't a blast.
+  let playedAt = Date.now();
+  const watchdog = setInterval(async () => {
+    if (gaveUp || dismissed || !ytPlayer) return clearInterval(watchdog);
+    if (ytPlayer.state === 1 || document.hidden) playedAt = Date.now();
+    if (Date.now() - playedAt < 12000) return;
+    playedAt = Date.now();
+    // Only the picture is stuck? Then leave the sound alone.
+    const res = audioInBackground && (await chrome.runtime.sendMessage({ type: 'BKB_AUDIO_STATUS' }).catch(() => null));
+    if (!res?.playing) giveUp();
+  }, 1000);
   // Long video with no "Stop at"? You've suffered enough after a minute.
   setTimeout(unlockSnooze, 60000);
 }
