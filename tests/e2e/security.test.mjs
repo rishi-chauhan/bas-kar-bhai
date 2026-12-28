@@ -29,7 +29,7 @@ if (skip) {
       <iframe src="${real}?test=1" allow="autoplay"></iframe>
       <iframe src="${real}?token=00000000-0000-4000-8000-000000000000" allow="autoplay"></iframe>
       <script>
-        window.probe = Promise.all(['media/default.mp4', 'lib/common.js', 'overlay/overlay.js', 'overlay/overlay.html'].map((p) =>
+        window.probe = Promise.all(['media/default.mp4', 'lib/common.js', 'lib/loudness.js', 'overlay/overlay.js', 'overlay/overlay.html'].map((p) =>
           fetch('${b.base}/' + p).then((r) => [p, r.status], () => [p, 'blocked'])));
       </script>`);
     const evilT = await b.open(`http://localhost:${web.port}/evil.html`);
@@ -40,7 +40,7 @@ if (skip) {
     await test('only overlay.html is reachable from websites', async () => {
       const probe = Object.fromEntries(await evil.ev('window.probe'));
       assert.deepEqual(probe, {
-        'media/default.mp4': 'blocked', 'lib/common.js': 'blocked', 'overlay/overlay.js': 'blocked', 'overlay/overlay.html': 200,
+        'media/default.mp4': 'blocked', 'lib/common.js': 'blocked', 'lib/loudness.js': 'blocked', 'overlay/overlay.js': 'blocked', 'overlay/overlay.html': 200,
       });
     });
 

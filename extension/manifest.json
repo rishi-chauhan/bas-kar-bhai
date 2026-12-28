@@ -3,7 +3,7 @@
   "name": "Bas Kar Bhai",
   "short_name": "Bas Kar Bhai",
   "version": "0.1.0",
-  "description": "Enough bro. Tracks time on distracting sites and blasts an embarrassing video at full volume when you hit your limit.",
+  "description": "Enough bro. Tracks time on distracting sites and blasts an embarrassing video, extra loud, when you hit your limit.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "unlimitedStorage", "tabs", "alarms", "idle", "scripting", "offscreen", "declarativeNetRequestWithHostAccess"],
   "host_permissions": ["<all_urls>"],
@@ -38,10 +38,23 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube-nocookie.com/embed/*"],
+      "include_globs": ["*bkb=1*"],
+      "js": ["content/youtube.js"],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ],
   "web_accessible_resources": [
     {
       "resources": ["overlay/overlay.html"],
       "matches": ["<all_urls>"]
+    },
+    {
+      "resources": ["lib/loudness.js"],
+      "matches": ["https://www.youtube-nocookie.com/*"]
     }
   ]
 }

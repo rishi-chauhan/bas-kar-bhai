@@ -101,12 +101,16 @@ export async function fetchVideoInfo(id) {
 //   onState(state): -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued
 //   onError(code): 2 bad id, 5 HTML5 error, 100 not found, 101/150 embedding disabled
 //   loop: replay video.start..video.end forever; onLap() runs on every wrap.
+//   boostDb: extra loudness, applied inside the embed by content/youtube.js.
+//   onSamples(channels, rate): get the sound instead of having the embed play it.
+//   onSound(): the boost and/or onSamples took effect. If it never runs, the
+//     video just plays normally.
 export function createPlayer(
   container,
   video,
-  { controls = false, autoplay = true, loop = false, onReady, onState, onError, onLap } = {}
+  { controls = false, autoplay = true, loop = false, boostDb = 0, onReady, onState, onError, onLap, onSamples, onSound } = {}
 ) {
-  const frame = document.createElement('iframe');
+  let frame = document.createElement('iframe');
   frame.allow = 'autoplay; encrypted-media';
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.src = embedUrl(video, { controls, autoplay });
@@ -132,6 +136,7 @@ export function createPlayer(
       return;
     }
     if (!data || typeof data !== 'object') return;
+    if (data.bkb) return onSoundMessage(data);
     if (!connected) {
       connected = true;
       onReady?.();
@@ -148,12 +153,35 @@ export function createPlayer(
       data.event === 'onStateChange' ? data.info : data.event === 'infoDelivery' ? data.info?.playerState : undefined;
     if (typeof next === 'number' && next !== state) {
       state = next;
+      if (state === 1) askForSound();
       onState?.(state);
       if (loop && state === 0 && !lapping) lap();
     }
     if (data.event === 'onError') onError?.(data.info);
   };
   window.addEventListener('message', onMessage);
+
+  // Only once it's playing: before that there's no video to hook up. Asking
+  // again when it already worked is harmless.
+  let wantSound = !!(boostDb || onSamples);
+  function askForSound() {
+    if (wantSound) frame.contentWindow?.postMessage({ bkb: 'sound', boostDb, tap: !!onSamples }, EMBED_ORIGIN);
+  }
+  function onSoundMessage(data) {
+    if (data.bkb === 'samples') onSamples?.(data.channels, data.rate);
+    if (data.bkb === 'sound-on') onSound?.();
+    if (data.bkb === 'sound-lost' && wantSound) {
+      // It would play as silence now. Start over without touching the sound.
+      wantSound = false;
+      connected = false;
+      state = -1;
+      // A fresh frame, so late messages from the old one can't pass for it.
+      const fresh = frame.cloneNode();
+      frame.replaceWith(fresh);
+      frame = fresh;
+      shakeHands();
+    }
+  }
 
   function lap() {
     lapping = true;
@@ -163,11 +191,16 @@ export function createPlayer(
   }
 
   // The player only talks back after we say we're listening.
-  const handshake = setInterval(() => {
-    if (connected) return clearInterval(handshake);
-    post({ event: 'listening', id: 1, channel: 'widget' });
-  }, 200);
-  setTimeout(() => clearInterval(handshake), 15000);
+  let handshake;
+  function shakeHands() {
+    clearInterval(handshake);
+    const giveUpAt = Date.now() + 15000;
+    handshake = setInterval(() => {
+      if (connected || Date.now() > giveUpAt) return clearInterval(handshake);
+      post({ event: 'listening', id: 1, channel: 'widget' });
+    }, 200);
+  }
+  shakeHands();
 
   return {
     get state() { return state; },

@@ -313,12 +313,13 @@ async function stopAudio() {
   }
 }
 
-// Whether the background sound is playing: { playing }.
+// Whether the background sound is playing: { playing, device }. `device` is only
+// known for a YouTube video on the speakers.
 async function audioStatus() {
   if (!HAS_OFFSCREEN) return localPlayer ? (await localPlayer).status() : { playing: false };
   if (!(await chrome.offscreen.hasDocument())) return { playing: false };
   const res = await chrome.runtime.sendMessage({ target: 'offscreen', type: 'STATUS' });
-  return { playing: !!res?.playing };
+  return { playing: !!res?.playing, device: res?.device ?? null };
 }
 
 // ---------------------------------------------------------------------------

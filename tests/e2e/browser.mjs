@@ -73,6 +73,9 @@ export const problems = [];
 
 // `autoplayBlocked`: refuse sound until the page has had a click, like a site
 // nobody has touched yet.
+// `httpsProxy`: port of a local proxy for https sites, whose certificates are
+// not checked (see tests/e2e/fake-youtube.mjs).
+// `fakeDevices`: Chrome's made-up audio devices, with microphone access granted.
 export function launch(opts = {}) {
   return BROWSER === 'firefox' ? launchFirefox(opts) : launchChrome(opts);
 }
@@ -90,7 +93,7 @@ export function unpackedExtensionId(dir) {
   return [...createHash('sha256').update(dir).digest('hex').slice(0, 32)].map((c) => 'abcdefghijklmnop'[parseInt(c, 16)]).join('');
 }
 
-async function launchChrome({ autoplayBlocked = false } = {}) {
+async function launchChrome({ autoplayBlocked = false, httpsProxy = 0, fakeDevices = false } = {}) {
   const exe = findBrowser();
   if (!exe) throw new Error('No Chromium-based browser found. Set CHROME_PATH (see tests/e2e/browser.mjs).');
   const profile = mkdtempSync(join(tmpdir(), 'bkb-profile-'));
@@ -99,6 +102,8 @@ async function launchChrome({ autoplayBlocked = false } = {}) {
     `--load-extension=${EXT_DIR}`, `--disable-extensions-except=${EXT_DIR}`,
     '--no-first-run', '--no-default-browser-check', '--mute-audio', '--window-size=1200,900',
     ...(autoplayBlocked ? ['--autoplay-policy=document-user-activation-required'] : []),
+    ...(httpsProxy ? [`--proxy-server=https=127.0.0.1:${httpsProxy}`, '--ignore-certificate-errors'] : []),
+    ...(fakeDevices ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] : []),
   ], { stdio: 'ignore' });
 
   const portFile = join(profile, 'DevToolsActivePort');
@@ -189,7 +194,7 @@ const GECKO_ID = JSON.parse(readFileSync(join(EXT_DIR, 'manifest.json'), 'utf8')
 // Pinned so the tests know the extension's moz-extension:// address up front.
 const FIREFOX_UUID = 'b45ca7b4-0000-4000-8000-000000000bcb';
 
-async function launchFirefox({ autoplayBlocked = false, prefs: extraPrefs = {} } = {}) {
+async function launchFirefox({ autoplayBlocked = false, httpsProxy = 0, prefs: extraPrefs = {} } = {}) {
   const exe = findBrowser();
   if (!exe) throw new Error('Firefox not found. Set FIREFOX_PATH (see tests/e2e/browser.mjs).');
   const profile = mkdtempSync(join(tmpdir(), 'bkb-ff-profile-'));
@@ -205,6 +210,7 @@ async function launchFirefox({ autoplayBlocked = false, prefs: extraPrefs = {} }
     'datareporting.policy.dataSubmissionEnabled': false,
     'toolkit.telemetry.reportingpolicy.firstRun': false,
     'app.update.disabledForTesting': true,
+    ...(httpsProxy ? { 'network.proxy.type': 1, 'network.proxy.ssl': '127.0.0.1', 'network.proxy.ssl_port': httpsProxy } : {}),
     ...extraPrefs,
   };
   writeFileSync(join(profile, 'user.js'), Object.entries(prefs).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
@@ -228,7 +234,7 @@ async function launchFirefox({ autoplayBlocked = false, prefs: extraPrefs = {} }
   if (!wsUrl) { kill(); throw new Error(`${exe} did not start WebDriver BiDi`); }
 
   const bidi = await bidiClient(`${wsUrl}/session`);
-  await bidi.send('session.new', { capabilities: { alwaysMatch: { unhandledPromptBehavior: { default: 'ignore' } } } });
+  await bidi.send('session.new', { capabilities: { alwaysMatch: { acceptInsecureCerts: !!httpsProxy, unhandledPromptBehavior: { default: 'ignore' } } } });
   await bidi.send('session.subscribe', { events: ['log.entryAdded', 'browsingContext.userPromptOpened'] });
   await bidi.send('webExtension.install', { extensionData: { type: 'path', path: EXT_DIR } });
 
